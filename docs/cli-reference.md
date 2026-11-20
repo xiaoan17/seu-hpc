@@ -30,11 +30,37 @@ seu-hpc auth login
 seu-hpc auth status
 ```
 
-- `auth login`：复用有效会话；失效时打开学校官方认证页并等待本人登录。
-- `auth status`：只检查身份，不主动填写登录表单。
-- `auth login --wait-seconds 600`：延长等待人工认证的时间。
+- `auth login`：复用有效会话；失效时打开统一认证页并尝试自动填充。
+- `auth status`：只检查身份，不打开或填写登录表单。
+- `auth login --wait-seconds 180`：打开页面后等待本人在浏览器完成认证。
+- `auth login --force`：忽略当前有效会话，强制重新走一次 SSO（用于联调）。
 
-CLI 不读取或保存密码，不导出 Cookie 或 Token。统一认证过期、验证码或二次认证仍需本人处理。
+其他命令在会话失效时不会等待 300 秒：配置了凭据就自动恢复并重试一次，
+否则立即返回 `login_required`。
+
+### 自动登录凭据
+
+按优先级读取：
+
+1. `SEU_HPC_USERNAME` 与 `SEU_HPC_PASSWORD` 环境变量。
+2. `SEU_HPC_CREDENTIALS_FILE` 指定的文件。
+3. 平台默认配置目录：Linux 为 `~/.config/seu-hpc/credentials`，macOS 为
+   `~/Library/Application Support/seu-hpc/credentials`。
+
+文件格式为两行，权限必须是 `0600`：
+
+```text
+username=一卡通号
+password=密码
+```
+
+CLI 不会把密码写入日志或状态文件，也不会导出 Cookie 或 Token。以下情况会
+立即返回明确错误码，而不是继续等待：
+
+- `login_required`：会话失效且没有可用凭据，或本次登录未完成。
+- `second_factor_required`：本次登录需要短信二次验证。
+- `captcha_required`：本次登录要求图形验证码。
+- `credentials_insecure`：凭据文件权限宽于 `0600`。
 
 ## 3. 环境诊断
 

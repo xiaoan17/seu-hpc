@@ -158,6 +158,19 @@ scancel JOB_ID
 
 确认当前标签页已经跳回 `sc.seu.edu.cn`，而不是仍停留在统一认证页面，然后重新运行 `seu-hpc auth status`。
 
+### CLI 不再长时间卡在登录页
+
+会话过期时，`queue list`、`job list`、`doctor` 等命令不会静默等待 300 秒：
+
+- 已配置 `~/.config/seu-hpc/credentials`（`0600`）或环境变量时，CLI 会填表、
+  提交并重试一次。
+- 未配置凭据时立即返回 `login_required`，提示运行 `seu-hpc auth login`。
+- 出现短信二次验证时返回 `second_factor_required`；用
+  `seu-hpc auth login --wait-seconds 180` 给本人留出输入验证码的时间。
+
+统一认证页的“记住此设备”状态会减少二次验证次数；清除浏览器 Cookie 后，
+下一次登录通常需要短信验证码，这是平台侧策略，不是 CLI 能绕过的步骤。
+
 ### 作业长时间排队
 
 检查分区状态、账号权限、申请资源和排队原因：

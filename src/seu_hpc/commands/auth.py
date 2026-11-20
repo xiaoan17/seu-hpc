@@ -25,11 +25,19 @@ def status(ctx: typer.Context) -> None:
 @auth_app.command("login")
 def login(
     ctx: typer.Context,
-    wait_seconds: int = typer.Option(300, min=0, max=3600, help="Seconds to wait for manual SSO."),
+    wait_seconds: int = typer.Option(
+        0,
+        min=0,
+        max=3600,
+        help="Seconds to wait after opening SSO (0 returns immediately).",
+    ),
+    force: bool = typer.Option(
+        False, "--force", help="Ignore the current session and run SSO again."
+    ),
 ) -> None:
-    """Reuse a valid session or open the official login page."""
+    """Reuse a valid session, or sign in through the SEU SSO page."""
     session = PlatformSession(_bridge(ctx))
-    emit_ok(session.login(wait_seconds=wait_seconds).as_dict())
+    emit_ok(session.login(wait_seconds=wait_seconds, force=force).as_dict())
 
 
 def _bridge(ctx: typer.Context) -> WebBridgeClient:

@@ -8,7 +8,7 @@
 
 | 功能 | 状态 | 说明 |
 |---|---|---|
-| 浏览器登录态复用 | 已验证 | 凭据保留在浏览器，不导出密码、Cookie 或 Token |
+| 浏览器登录态复用与自动恢复 | 已验证 | 可选用本机凭据自动完成 SSO；不导出 Cookie 或 Token |
 | 平台身份检查 | 已验证 | 使用同源请求和 `Bearer` 认证 |
 | 队列读取 | 已验证 | 读取当前账号可见的队列配置 |
 | 我的作业列表 | 已验证 | 默认读取当前账号，而非全站作业 |
@@ -54,9 +54,12 @@ seu-hpc --help
 ### 登录与只读检查
 
 ```bash
-# 复用有效登录态；失效时打开学校官方认证页
+# 复用有效登录态；失效时优先自动完成 SSO
 seu-hpc auth login
 seu-hpc auth status
+
+# 需要在本次命令内等待人工完成短信二次验证时
+seu-hpc auth login --wait-seconds 180
 
 # 检查浏览器桥接、身份、队列、WebSSH 和 Slurm
 seu-hpc doctor --probe
@@ -65,6 +68,22 @@ seu-hpc doctor --probe
 seu-hpc queue list
 seu-hpc job list --page-size 20
 ```
+
+后台命令（`queue list`、`job list`、`doctor`）在会话失效时默认立即返回
+`login_required`，不会静默等待。配置自动登录后，CLI 会先尝试恢复会话再重试
+一次：
+
+```bash
+# Linux 默认路径；macOS 用 ~/Library/Application Support/seu-hpc/credentials
+mkdir -p ~/.config/seu-hpc
+printf 'username=YOUR_ID\npassword=YOUR_PASSWORD\n' > ~/.config/seu-hpc/credentials
+chmod 600 ~/.config/seu-hpc/credentials
+```
+
+凭据文件必须是 `0600`；凭据只在本机进程间使用，不写入日志、状态文件或
+Git。也可以改用 `SEU_HPC_USERNAME` / `SEU_HPC_PASSWORD` 环境变量，或用
+`SEU_HPC_CREDENTIALS_FILE` 显式指定文件。短信二次验证或图形验证码仍需本人
+在浏览器完成一次。
 
 ### 预览作业配置
 

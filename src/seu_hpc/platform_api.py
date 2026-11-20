@@ -43,15 +43,15 @@ class PlatformAPI:
         self.session.ensure()
         query = "?" + urlencode(params) if params else ""
         script = _FETCH_SCRIPT.replace("__PATH__", json.dumps(json.dumps(path + query)))
-        result = self.session.bridge.evaluate(script)
-        if not isinstance(result, dict):
-            raise BridgeError("api_invalid_response", "The platform API returned invalid data.")
-        if result.get("transportError"):
-            raise BridgeError("api_transport_failed", str(result["transportError"]))
+        result = self._evaluate(script)
         status = result.get("httpStatus")
-        payload = result.get("payload")
         if status in {401, 403}:
-            raise AuthenticationError("session_expired", "平台会话已失效，请重新完成认证。")
+            self.session.recover()
+            result = self._evaluate(script)
+            status = result.get("httpStatus")
+            if status in {401, 403}:
+                raise AuthenticationError("session_expired", "平台会话已失效，请重新完成认证。")
+        payload = result.get("payload")
         if not isinstance(status, int) or status >= 400:
             raise SeuHpcError("api_http_error", f"Platform API HTTP status: {status}")
         if not isinstance(payload, dict):
@@ -61,6 +61,14 @@ class PlatformAPI:
             message = payload.get("message") or payload.get("msg") or "Platform API error"
             raise SeuHpcError("api_error", str(message))
         return payload.get("result", payload.get("data"))
+
+    def _evaluate(self, script: str) -> dict[str, Any]:
+        result = self.session.bridge.evaluate(script)
+        if not isinstance(result, dict):
+            raise BridgeError("api_invalid_response", "The platform API returned invalid data.")
+        if result.get("transportError"):
+            raise BridgeError("api_transport_failed", str(result["transportError"]))
+        return result
 
     def list_queues(self) -> Any:
         """Read queue names visible to the current account."""
