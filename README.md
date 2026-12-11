@@ -1,8 +1,25 @@
 # SEU HPC
 
-东南大学大数据共享服务平台与 Slurm 集群的使用手册、作业模板和 `seu-hpc` CLI 源码。
+![SEU HPC CLI，队列与作业查询和 Slurm 脚本预览](docs/assets/seu-hpc-og.jpg)
 
-本仓库面向实际科研项目，覆盖登录认证、资源查看、作业管理、存储检查、结果追踪和命令行自动化。平台官方服务端源码不属于本仓库；这里包含独立开发的浏览器辅助客户端。
+`seu-hpc` 是面向东南大学大数据共享服务平台的浏览器辅助命令行工具。可查询 Slurm 队列、个人作业和集群状态，也能根据 YAML 配置预览作业脚本。仓库同时提供集群使用手册和作业模板。
+
+## 安装
+
+在 macOS 或 Linux 上准备 Node.js 18+ 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，并确认 `npm` 和 `uv` 可直接调用。
+
+```bash
+npm install -g @anbc_17/seu-hpc
+seu-hpc --help
+```
+
+首次运行时，`uv` 会准备 Python 3.12 或 3.13 环境并安装依赖，需要能访问 Python 包索引。[在 npm 查看软件包](https://www.npmjs.com/package/@anbc_17/seu-hpc)
+
+访问集群时，请使用校内网络或 aTrust VPN，并在装有 Kimi WebBridge 的 Chrome 中登录平台账号。
+
+### 给 Agent 的快速上手
+
+> 先运行 `seu-hpc --help` 检查命令。如果尚未安装，确认 `uv` 可用后运行 `npm install -g @anbc_17/seu-hpc`。复用用户已登录的 Chrome 和 Kimi WebBridge，用 `seu-hpc auth status` 检查会话，再用 `seu-hpc queue list` 或 `seu-hpc job list` 做只读查询。如果命令要求登录、短信验证或验证码，请用户在浏览器完成后重试。预览 Slurm 脚本时运行 `seu-hpc job run <配置文件> --dry-run`。
 
 ## 当前能力
 
@@ -29,14 +46,7 @@
 
 ## 快速开始
 
-### 环境要求
-
-- macOS，Python 3.12，[uv](https://docs.astral.sh/uv/)
-- Chrome 与 Kimi Browser Extension / WebBridge
-- 校内网络；校外按学校要求连接 aTrust VPN
-- 已在浏览器中登录自己的东南大学大数据共享服务平台账号
-
-### 安装
+### 从源码安装
 
 ```bash
 git clone https://github.com/xiaoan17/seu-hpc.git
